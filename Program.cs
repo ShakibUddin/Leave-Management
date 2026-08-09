@@ -2,6 +2,7 @@ using LeaveManagement.Data;
 using Microsoft.EntityFrameworkCore;
 using LeaveManagement.Repositories;
 using LeaveManagement.Services;
+using LeaveManagement.Mappings;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,8 +16,11 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection"));
 });
+builder.Services.AddAutoMapper(typeof(MappingProfile));
 builder.Services.AddScoped<EmployeeRepository>();
 builder.Services.AddScoped<EmployeeService>();
+builder.Services.AddScoped<LeaveRequestRepository>();
+builder.Services.AddScoped<LeaveRequestService>();
 
 var app = builder.Build();
 

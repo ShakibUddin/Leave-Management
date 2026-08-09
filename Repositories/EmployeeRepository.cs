@@ -1,6 +1,6 @@
 using LeaveManagement.Data;
 using LeaveManagement.Entities;
-
+using Microsoft.EntityFrameworkCore;
 namespace LeaveManagement.Repositories;
 
 public class EmployeeRepository
@@ -12,48 +12,58 @@ public class EmployeeRepository
         _context = context;
     }
 
-    public List<Employee> GetAll()
+    public async Task<List<Employee>> GetAllAsync()
     {
-        return _context.Employees.ToList();
+        return await _context.Employees.ToListAsync();
     }
 
-    public Employee Create(Employee employee)
+    public async Task<Employee> CreateAsync(Employee employee)
     {
         _context.Employees.Add(employee);
-        _context.SaveChanges();
+        await _context.SaveChangesAsync();
+
         return employee;
     }
 
-    public Employee? GetById(int id)
+    public async Task<Employee?> GetByIdAsync(int id)
     {
-        return _context.Employees.FirstOrDefault(e => e.Id == id);
+        return await _context.Employees
+            .FirstOrDefaultAsync(e => e.Id == id);
     }
 
-    public Employee? Update(int id, Employee updatedEmployee)
+    public async Task<Employee?> UpdateAsync(
+        int id,
+        Employee updatedEmployee)
     {
-        var employee = _context.Employees.FirstOrDefault(e => e.Id == id);
+        var employee = await _context.Employees
+            .FirstOrDefaultAsync(e => e.Id == id);
 
         if (employee == null)
+        {
             return null;
+        }
 
         employee.FirstName = updatedEmployee.FirstName;
         employee.LastName = updatedEmployee.LastName;
         employee.Email = updatedEmployee.Email;
 
-        _context.SaveChanges();
+        await _context.SaveChangesAsync();
 
         return employee;
     }
 
-    public bool Delete(int id)
+    public async Task<bool> DeleteAsync(int id)
     {
-        var employee = _context.Employees.FirstOrDefault(e => e.Id == id);
+        var employee = await _context.Employees
+            .FirstOrDefaultAsync(e => e.Id == id);
 
         if (employee == null)
+        {
             return false;
+        }
 
         _context.Employees.Remove(employee);
-        _context.SaveChanges();
+        await _context.SaveChangesAsync();
 
         return true;
     }

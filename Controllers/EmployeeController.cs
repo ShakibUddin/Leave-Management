@@ -1,7 +1,8 @@
-using LeaveManagement.Services;
-using LeaveManagement.Entities;
-using Microsoft.AspNetCore.Mvc;
+using AutoMapper;
 using LeaveManagement.DTOs;
+using LeaveManagement.Entities;
+using LeaveManagement.Services;
+using Microsoft.AspNetCore.Mvc;
 
 namespace LeaveManagement.Controllers;
 
@@ -10,104 +11,78 @@ namespace LeaveManagement.Controllers;
 public class EmployeeController : ControllerBase
 {
     private readonly EmployeeService _service;
+    private readonly IMapper _mapper;
 
-    public EmployeeController(EmployeeService service)
+    public EmployeeController(
+        EmployeeService service,
+        IMapper mapper)
     {
         _service = service;
+        _mapper = mapper;
     }
 
     [HttpGet]
-    public IActionResult GetAll()
+    public async Task<IActionResult> GetAll()
     {
-        var employees = _service.GetAllEmployees();
+        var employees = await _service.GetAllEmployeesAsync();
 
-        var result = employees.Select(employee => new EmployeeDto
-        {
-            Id = employee.Id,
-            FirstName = employee.FirstName,
-            LastName = employee.LastName,
-            Email = employee.Email
-        });
+        var result = _mapper.Map<List<EmployeeDto>>(employees);
 
         return Ok(result);
     }
 
     [HttpPost]
-    public IActionResult Create(CreateEmployeeDto dto)
+    public async Task<IActionResult> Create(CreateEmployeeDto dto)
     {
-        var employee = new Employee
-        {
-            FirstName = dto.FirstName,
-            LastName = dto.LastName,
-            Email = dto.Email
-        };
+        var employee = _mapper.Map<Employee>(dto);
 
-        var createdEmployee = _service.CreateEmployee(employee);
+        var createdEmployee =
+            await _service.CreateEmployeeAsync(employee);
 
-        var result = new EmployeeDto
-        {
-            Id = createdEmployee.Id,
-            FirstName = createdEmployee.FirstName,
-            LastName = createdEmployee.LastName,
-            Email = createdEmployee.Email
-        };
+        var result = _mapper.Map<EmployeeDto>(createdEmployee);
 
         return Ok(result);
     }
 
     [HttpGet("{id}")]
-    public IActionResult GetById(int id)
+    public async Task<IActionResult> GetById(int id)
     {
-        var employee = _service.GetEmployeeById(id);
+        var employee = await _service.GetEmployeeByIdAsync(id);
 
         if (employee == null)
         {
             return NotFound();
         }
 
-        var result = new EmployeeDto
-        {
-            Id = employee.Id,
-            FirstName = employee.FirstName,
-            LastName = employee.LastName,
-            Email = employee.Email
-        };
+        var result = _mapper.Map<EmployeeDto>(employee);
 
         return Ok(result);
     }
 
     [HttpPut("{id}")]
-    public IActionResult Update(int id, UpdateEmployeeDto dto)
+    public async Task<IActionResult> Update(
+        int id,
+        UpdateEmployeeDto dto)
     {
-        var employee = new Employee
-        {
-            FirstName = dto.FirstName,
-            LastName = dto.LastName,
-            Email = dto.Email
-        };
+        var employee = _mapper.Map<Employee>(dto);
 
-        var updatedEmployee = _service.UpdateEmployee(id, employee);
+        var updatedEmployee =
+            await _service.UpdateEmployeeAsync(id, employee);
 
         if (updatedEmployee == null)
         {
             return NotFound();
         }
 
-        var result = new EmployeeDto
-        {
-            Id = updatedEmployee.Id,
-            FirstName = updatedEmployee.FirstName,
-            LastName = updatedEmployee.LastName,
-            Email = updatedEmployee.Email
-        };
+        var result = _mapper.Map<EmployeeDto>(updatedEmployee);
 
         return Ok(result);
     }
 
     [HttpDelete("{id}")]
-    public IActionResult Delete(int id)
+    public async Task<IActionResult> Delete(int id)
     {
-        var deleted = _service.DeleteEmployee(id);
+        var deleted = await _service.DeleteEmployeeAsync(id);
 
         if (!deleted)
         {

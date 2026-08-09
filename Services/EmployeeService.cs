@@ -12,28 +12,30 @@ public class EmployeeService
         _repository = repository;
     }
 
-    public List<Employee> GetAllEmployees()
+    public async Task<List<Employee>> GetAllEmployeesAsync()
     {
-        return _repository.GetAll();
+        return await _repository.GetAllAsync();
     }
 
-    public Employee CreateEmployee(Employee employee)
+    public async Task<Employee> CreateEmployeeAsync(Employee employee)
     {
-        return _repository.Create(employee);
+        return await _repository.CreateAsync(employee);
     }
 
-    public Employee? GetEmployeeById(int id)
+    public async Task<Employee?> GetEmployeeByIdAsync(int id)
     {
-        return _repository.GetById(id);
+        return await _repository.GetByIdAsync(id);
     }
 
-    public Employee? UpdateEmployee(int id, Employee employee)
+    public async Task<Employee?> UpdateEmployeeAsync(
+        int id,
+        Employee employee)
     {
-        return _repository.Update(id, employee);
+        return await _repository.UpdateAsync(id, employee);
     }
 
-    public bool DeleteEmployee(int id)
+    public async Task<bool> DeleteEmployeeAsync(int id)
     {
-        return _repository.Delete(id);
+        return await _repository.DeleteAsync(id);
     }
 }
