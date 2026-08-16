@@ -28,7 +28,14 @@ public class EmployeeController : ControllerBase
 
         var result = _mapper.Map<List<EmployeeDto>>(employees);
 
-        return Ok(result);
+        var response = new ApiResponse<List<EmployeeDto>>
+        {
+            Success = true,
+            Message = "Employees retrieved successfully",
+            Data = result
+        };
+
+        return Ok(response);
     }
 
     [HttpPost]
@@ -41,7 +48,18 @@ public class EmployeeController : ControllerBase
 
         var result = _mapper.Map<EmployeeDto>(createdEmployee);
 
-        return Ok(result);
+        var response = new ApiResponse<EmployeeDto>
+        {
+            Success = true,
+            Message = "Employee created successfully",
+            Data = result
+        };
+
+        return CreatedAtAction(
+            nameof(GetById),
+            new { id = result.Id },
+            response
+        );
     }
 
     [HttpGet("{id}")]
@@ -56,7 +74,14 @@ public class EmployeeController : ControllerBase
 
         var result = _mapper.Map<EmployeeDto>(employee);
 
-        return Ok(result);
+        var response = new ApiResponse<EmployeeDto>
+        {
+            Success = true,
+            Message = "Employee retrieved successfully",
+            Data = result
+        };
+
+        return Ok(response);
     }
 
     [HttpPut("{id}")]
@@ -76,7 +101,14 @@ public class EmployeeController : ControllerBase
 
         var result = _mapper.Map<EmployeeDto>(updatedEmployee);
 
-        return Ok(result);
+        var response = new ApiResponse<EmployeeDto>
+        {
+            Success = true,
+            Message = "Employee updated successfully",
+            Data = result
+        };
+
+        return Ok(response);
     }
 
     [HttpDelete("{id}")]
@@ -89,6 +121,13 @@ public class EmployeeController : ControllerBase
             return NotFound();
         }
 
-        return NoContent();
+        var response = new ApiResponse<object>
+        {
+            Success = true,
+            Message = "Employee deleted successfully",
+            Data = null
+        };
+
+        return Ok(response);
     }
 }

@@ -26,7 +26,8 @@ public class LeaveRequestController : ControllerBase
     {
         var leaveRequest = _mapper.Map<LeaveRequest>(dto);
 
-        var created = await _service.CreateLeaveRequestAsync(leaveRequest);
+        var created =
+            await _service.CreateLeaveRequestAsync(leaveRequest);
 
         if (created == null)
         {
@@ -35,13 +36,25 @@ public class LeaveRequestController : ControllerBase
 
         var result = _mapper.Map<LeaveRequestDto>(created);
 
-        return Ok(result);
+        var response = new ApiResponse<LeaveRequestDto>
+        {
+            Success = true,
+            Message = "Leave request created successfully",
+            Data = result
+        };
+
+        return CreatedAtAction(
+            nameof(GetById),
+            new { id = result.Id },
+            response
+        );
     }
 
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id)
     {
-        var leaveRequest = await _service.GetLeaveRequestByIdAsync(id);
+        var leaveRequest =
+            await _service.GetLeaveRequestByIdAsync(id);
 
         if (leaveRequest == null)
         {
@@ -50,7 +63,14 @@ public class LeaveRequestController : ControllerBase
 
         var result = _mapper.Map<LeaveRequestDto>(leaveRequest);
 
-        return Ok(result);
+        var response = new ApiResponse<LeaveRequestDto>
+        {
+            Success = true,
+            Message = "Leave request retrieved successfully",
+            Data = result
+        };
+
+        return Ok(response);
     }
 
     [HttpPatch("{id}")]
@@ -58,7 +78,8 @@ public class LeaveRequestController : ControllerBase
         int id,
         UpdateLeaveRequestDto dto)
     {
-        var updated = await _service.UpdateLeaveRequestAsync(id, dto);
+        var updated =
+            await _service.UpdateLeaveRequestAsync(id, dto);
 
         if (updated == null)
         {
@@ -67,19 +88,34 @@ public class LeaveRequestController : ControllerBase
 
         var result = _mapper.Map<UpdateLeaveRequestDto>(updated);
 
-        return Ok(result);
+        var response = new ApiResponse<UpdateLeaveRequestDto>
+        {
+            Success = true,
+            Message = "Leave request updated successfully",
+            Data = result
+        };
+
+        return Ok(response);
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
-        var deleted = await _service.DeleteLeaveRequestAsync(id);
+        var deleted =
+            await _service.DeleteLeaveRequestAsync(id);
 
         if (!deleted)
         {
             return NotFound();
         }
 
-        return NoContent();
+        var response = new ApiResponse<object>
+        {
+            Success = true,
+            Message = "Leave request deleted successfully",
+            Data = null
+        };
+
+        return Ok(response);
     }
 }
