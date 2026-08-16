@@ -4,6 +4,9 @@ using LeaveManagement.Repositories;
 using LeaveManagement.Services;
 using LeaveManagement.Mappings;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -39,12 +42,37 @@ builder.Services.AddAutoMapper(
 // Repositories are responsible for communicating with the database.
 builder.Services.AddScoped<EmployeeRepository>();
 builder.Services.AddScoped<LeaveRequestRepository>();
+builder.Services.AddScoped<UserRepository>();
 
 // Register services.
 // Services contain business logic and use repositories.
 builder.Services.AddScoped<EmployeeService>();
 builder.Services.AddScoped<LeaveRequestService>();
+builder.Services.AddScoped<AuthService>();
 
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        var jwtSettings = builder.Configuration.GetSection("Jwt");
+
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+
+            ValidIssuer = jwtSettings["Issuer"],
+            ValidAudience = jwtSettings["Audience"],
+
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(
+                    jwtSettings["Key"]!))
+        };
+    });
+
+builder.Services.AddAuthorization();
 
 // ============================================================
 // BUILD APPLICATION
@@ -106,7 +134,8 @@ if (app.Environment.IsDevelopment())
 
 // Redirect HTTP requests to HTTPS.
 app.UseHttpsRedirection();
-
+app.UseAuthentication();
+app.UseAuthorization();
 
 // Map controller routes.
 //

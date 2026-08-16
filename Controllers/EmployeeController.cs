@@ -3,6 +3,7 @@ using LeaveManagement.DTOs;
 using LeaveManagement.Entities;
 using LeaveManagement.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace LeaveManagement.Controllers;
 
@@ -21,6 +22,7 @@ public class EmployeeController : ControllerBase
         _mapper = mapper;
     }
 
+    [Authorize]
     [HttpGet]
     public async Task<IActionResult> GetAll()
     {
@@ -38,6 +40,7 @@ public class EmployeeController : ControllerBase
         return Ok(response);
     }
 
+    [Authorize]
     [HttpPost]
     public async Task<IActionResult> Create(CreateEmployeeDto dto)
     {
@@ -62,6 +65,7 @@ public class EmployeeController : ControllerBase
         );
     }
 
+    [Authorize]
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id)
     {
@@ -84,10 +88,11 @@ public class EmployeeController : ControllerBase
         return Ok(response);
     }
 
+    [Authorize]
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(
-        int id,
-        UpdateEmployeeDto dto)
+            int id,
+            UpdateEmployeeDto dto)
     {
         var employee = _mapper.Map<Employee>(dto);
 
@@ -111,6 +116,7 @@ public class EmployeeController : ControllerBase
         return Ok(response);
     }
 
+    [Authorize]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {

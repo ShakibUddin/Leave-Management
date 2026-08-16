@@ -3,6 +3,7 @@ using LeaveManagement.DTOs;
 using LeaveManagement.Entities;
 using LeaveManagement.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace LeaveManagement.Controllers;
 
@@ -21,6 +22,7 @@ public class LeaveRequestController : ControllerBase
         _mapper = mapper;
     }
 
+    [Authorize]
     [HttpPost]
     public async Task<IActionResult> Create(CreateLeaveRequestDto dto)
     {
@@ -50,6 +52,7 @@ public class LeaveRequestController : ControllerBase
         );
     }
 
+    [Authorize]
     [HttpGet("{id}")]
     public async Task<IActionResult> GetById(int id)
     {
@@ -73,10 +76,11 @@ public class LeaveRequestController : ControllerBase
         return Ok(response);
     }
 
+    [Authorize]
     [HttpPatch("{id}")]
     public async Task<IActionResult> Update(
-        int id,
-        UpdateLeaveRequestDto dto)
+            int id,
+            UpdateLeaveRequestDto dto)
     {
         var updated =
             await _service.UpdateLeaveRequestAsync(id, dto);
@@ -98,6 +102,7 @@ public class LeaveRequestController : ControllerBase
         return Ok(response);
     }
 
+    [Authorize]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
